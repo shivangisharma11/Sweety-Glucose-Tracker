@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
+//import authMiddleware from "./middleware/authMiddleware.js";
 const app = express();
 
 app.use(cors());
@@ -14,5 +15,7 @@ app.get("/api/health", (req, res) => {
         message: "Sweety API is running",
     });
 });
+
+
 
 export default app;
