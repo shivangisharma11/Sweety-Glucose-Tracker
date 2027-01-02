@@ -15,10 +15,12 @@ const startServer = async () => {
         app.listen(PORT, () => {
             console.log(`Sweety API running on port ${PORT}`);
         });
-    } catch (error) {
-        console.error("Failed to start server:", error.message);
-        process.exit(1);
-    }
+    }  catch (error) {
+    console.error("Failed to start server:", error);
+    console.error("Error code:", error.code);
+    console.error("Error stack:", error.stack);
+    process.exit(1);
+}
 };
 
 startServer();
