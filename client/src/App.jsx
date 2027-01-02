@@ -1,10 +1,12 @@
-
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AppLayout from "./layouts/AppLayout";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
+import Readings from "./pages/Readings";
+import Reports from "./pages/Reports";
 
 const AppRoutes = () => {
   const { isAuthenticated } = useAuth();
@@ -44,7 +46,11 @@ const AppRoutes = () => {
       />
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/readings" element={<Readings />} />
+          <Route path="/reports" element={<Reports />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

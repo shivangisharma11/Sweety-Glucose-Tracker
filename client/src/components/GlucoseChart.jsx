@@ -43,13 +43,6 @@ const GlucoseChart = ({ readings = [] }) => {
 
   return (
     <section className="glucose-chart-section">
-      <div className="chart-heading">
-        <div>
-          <h2>Glucose trends</h2>
-          <p>Track how your glucose readings change over time.</p>
-        </div>
-        <Activity size={23} />
-      </div>
 
       {chartData.length === 0 ? (
         <div className="chart-empty">
