@@ -60,23 +60,28 @@ const Dashboard = () => {
 
   const today = getLocalDateKey();
 
-  const fetchReadings = useCallback(async () => {
-    try {
-      setError("");
-      const response = await getReadings();
-      setReadings(response.readings || []);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to load your readings."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+ const fetchReadings = useCallback(async () => {
+  try {
+    const response = await getReadings();
 
-  useEffect(() => {
+    setReadings(response.readings || []);
+    setError("");
+  } catch (err) {
+    setError(
+      err.response?.data?.message || "Unable to load your readings."
+    );
+  } finally {
+    setLoading(false);
+  }
+}, []);
+
+useEffect(() => {
+  const timer = setTimeout(() => {
     fetchReadings();
-  }, [fetchReadings]);
+  }, 0);
+
+  return () => clearTimeout(timer);
+}, [fetchReadings]);
 
   const refreshDashboard = async () => {
     await fetchReadings();

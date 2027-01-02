@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { getReadings, deleteReading } from "../services/readingService";
@@ -16,7 +17,6 @@ const Readings = () => {
 
   const fetchReadings = useCallback(async () => {
     try {
-      setError("");
       const response = await getReadings();
 
       const sortedReadings = [...(response.readings || [])].sort(
@@ -27,6 +27,7 @@ const Readings = () => {
       );
 
       setReadings(sortedReadings);
+      setError("");
     } catch (err) {
       setError(
         err.response?.data?.message || "Unable to load your readings."
@@ -37,7 +38,11 @@ const Readings = () => {
   }, []);
 
   useEffect(() => {
-    fetchReadings();
+    const timer = setTimeout(() => {
+      fetchReadings();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [fetchReadings]);
 
   const handleAdd = () => {

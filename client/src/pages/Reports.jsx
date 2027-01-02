@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3 } from "lucide-react";
 import {
@@ -80,10 +81,13 @@ const Reports = () => {
   }, [selectedDate]);
 
   useEffect(() => {
-    setReportError("");
-    fetchDailyReport();
-    fetchMonthReport();
-    fetchPreviousMonthReport();
+    const timer = setTimeout(() => {
+      fetchDailyReport();
+      fetchMonthReport();
+      fetchPreviousMonthReport();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [
     fetchDailyReport,
     fetchMonthReport,
@@ -95,6 +99,7 @@ const Reports = () => {
 
     if (!date) return;
 
+    setReportError("");
     setSelectedDate(date);
     localStorage.setItem("selectedReportDate", date);
   };
