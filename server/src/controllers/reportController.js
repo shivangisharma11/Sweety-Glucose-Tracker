@@ -60,7 +60,7 @@ export const getDailyReport = async (req, res) => {
         }
 
         const result = await pool.query(
-            `SELECT id, reading_date, time_slot, value
+            `SELECT id, reading_date::TEXT AS reading_date, time_slot, value
              FROM readings
              WHERE user_id = $1 AND reading_date = $2
              ORDER BY
