@@ -192,6 +192,7 @@ Health check endpoint:
 
 `http://localhost:5000/api/health`
 
+
 ### 6. Configure and run the frontend
 
 Open another terminal and navigate to the client directory:
@@ -200,7 +201,21 @@ Open another terminal and navigate to the client directory:
 cd client
 ```
 
-Create a `.env` file in the client directory:
+Create the frontend environment file from the example.
+
+**Windows CMD:**
+
+```cmd
+copy .env.example .env
+```
+
+**macOS/Linux:**
+
+```bash
+cp .env.example .env
+```
+
+The frontend environment file contains:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -221,8 +236,6 @@ npm run dev
 Open the local URL displayed in the terminal, usually:
 
 `http://localhost:5173`
-
-The frontend will communicate with the backend API running on port 5000.
 
 ## API Endpoints
 
