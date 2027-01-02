@@ -13,6 +13,7 @@ import ReadingForm from "../components/ReadingForm";
 import ReadingsList from "../components/ReadingsList";
 import ConfirmModal from "../components/ConfirmModal";
 import ReportSection from "../components/ReportSection";
+import GlucoseChart from "../components/GlucoseChart";
 
 const getToday = () => {
   const today = new Date();
@@ -35,8 +36,9 @@ const Dashboard = () => {
   const [deletingReadingId, setDeletingReadingId] = useState(null);
 
   const [selectedDate, setSelectedDate] = useState(() => {
-  return localStorage.getItem("selectedReportDate") || getToday();
-});
+    return localStorage.getItem("selectedReportDate") || getToday();
+  });
+
   const [dailyReport, setDailyReport] = useState(null);
   const [monthReport, setMonthReport] = useState(null);
   const [previousMonthReport, setPreviousMonthReport] = useState(null);
@@ -76,48 +78,53 @@ const Dashboard = () => {
     }
   }, [selectedDate]);
 
-const fetchMonthReport = useCallback(async () => {
-  setMonthLoading(true);
-  try {
-    const response = await getMonthToDateReport(selectedDate);
-    setMonthReport(response);
-  } catch (err) {
-    setReportError(
-      err.response?.data?.message || "Unable to load the monthly report."
-    );
-    setMonthReport(null);
-  } finally {
-    setMonthLoading(false);
-  }
-}, [selectedDate]);
+  const fetchMonthReport = useCallback(async () => {
+    setMonthLoading(true);
+    try {
+      const response = await getMonthToDateReport(selectedDate);
+      setMonthReport(response);
+    } catch (err) {
+      setReportError(
+        err.response?.data?.message || "Unable to load the monthly report."
+      );
+      setMonthReport(null);
+    } finally {
+      setMonthLoading(false);
+    }
+  }, [selectedDate]);
 
-const fetchPreviousMonthReport = useCallback(async () => {
-  setPreviousMonthLoading(true);
-  try {
-    const response = await getPreviousMonthReport(selectedDate);
-    setPreviousMonthReport(response);
-  } catch (err) {
-    setReportError(
-      err.response?.data?.message ||
-        "Unable to load the previous month's report."
-    );
-    setPreviousMonthReport(null);
-  } finally {
-    setPreviousMonthLoading(false);
-  }
-}, [selectedDate]);
-
-  useEffect(() => {
-  fetchReadings();
-}, [fetchReadings]);
-
-useEffect(() => {
-  fetchMonthReport();
-  fetchPreviousMonthReport();
-}, [fetchMonthReport, fetchPreviousMonthReport]);
+  const fetchPreviousMonthReport = useCallback(async () => {
+    setPreviousMonthLoading(true);
+    try {
+      const response = await getPreviousMonthReport(selectedDate);
+      setPreviousMonthReport(response);
+    } catch (err) {
+      setReportError(
+        err.response?.data?.message ||
+          "Unable to load the previous month's report."
+      );
+      setPreviousMonthReport(null);
+    } finally {
+      setPreviousMonthLoading(false);
+    }
+  }, [selectedDate]);
 
   useEffect(() => {
-    fetchDailyReport();
+    const task = Promise.resolve().then(fetchReadings);
+    return () => {
+      task.catch(() => {});
+    };
+  }, [fetchReadings]);
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      fetchMonthReport();
+      fetchPreviousMonthReport();
+    });
+  }, [fetchMonthReport, fetchPreviousMonthReport]);
+
+  useEffect(() => {
+    Promise.resolve().then(fetchDailyReport);
   }, [fetchDailyReport]);
 
   const refreshDashboard = async () => {
@@ -148,6 +155,7 @@ useEffect(() => {
     if (!deletingReadingId) return;
 
     await deleteReading(deletingReadingId);
+    setDeletingReadingId(null);
     await refreshDashboard();
   };
 
@@ -200,6 +208,8 @@ useEffect(() => {
           )}
         </section>
 
+        <GlucoseChart readings={readings} />
+
         <section className="reports-container">
           <div className="reports-heading">
             <div>
@@ -222,11 +232,12 @@ useEffect(() => {
               type="date"
               max={getToday()}
               value={selectedDate}
-onChange={(event) => {
-  const date = event.target.value;
-  setSelectedDate(date);
-  localStorage.setItem("selectedReportDate", date);
-}}            />
+              onChange={(event) => {
+                const date = event.target.value;
+                setSelectedDate(date);
+                localStorage.setItem("selectedReportDate", date);
+              }}
+            />
           </div>
 
           <ReportSection

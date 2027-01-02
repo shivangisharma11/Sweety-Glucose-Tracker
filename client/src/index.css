@@ -428,6 +428,7 @@ input {
   border-radius: 18px;
   background: #ffffff;
   box-shadow: 0 5px 25px rgba(36, 75, 56, 0.04);
+  margin-bottom: 36px;
 }
 
 .section-heading {
@@ -1259,3 +1260,76 @@ input {
   font-size: 11px;
 }
 
+
+/* Glucose Trend Chart */
+
+.glucose-chart-section {
+  background: #ffffff;
+  border: 1px solid #e8eeeb;
+  border-radius: 18px;
+  padding: 28px;
+  margin-top: 36px;
+  margin-bottom: 36px;
+  box-shadow: 0 4px 18px rgba(32, 49, 47, 0.035);
+}
+
+.chart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+  color: #16866b;
+  margin-bottom: 30px;
+}
+
+.chart-heading h2 {
+  color: #20312f;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.chart-heading p {
+  color: #82918b;
+  font-size: 13px;
+}
+
+.chart-container {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-empty {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #82918b;
+  text-align: center;
+}
+
+.chart-empty svg {
+  color: #16866b;
+}
+
+.chart-empty p {
+  color: #20312f;
+  font-weight: 600;
+}
+
+.chart-empty span {
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .glucose-chart-section {
+    padding: 18px;
+    margin-top: 24px;
+    margin-bottom: 28px;
+  }
+
+  .chart-container {
+    margin-left: -8px;
+  }
+}

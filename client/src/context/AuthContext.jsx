@@ -65,6 +65,8 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// The hook intentionally shares this file with the provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
 
