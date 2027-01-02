@@ -59,7 +59,7 @@ const handleClose = (force = false) => {
         ...formData,
         value: glucoseValue,
       };
-
+//console.log("Submitting reading payload:", payload);
       if (isEditing) {
         await updateReading(reading.id, payload);
       } else {

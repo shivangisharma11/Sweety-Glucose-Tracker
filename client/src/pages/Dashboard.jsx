@@ -31,7 +31,13 @@ const getReadingDateKey = (date) => String(date || "").slice(0, 10);
 const formatDate = (date) => {
   if (!date) return "Date unavailable";
 
-  return new Date(date).toLocaleDateString("en-IN", {
+  const [year, month, day] = String(date).slice(0, 10).split("-");
+
+  return new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day)
+  ).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -63,6 +69,7 @@ const Dashboard = () => {
  const fetchReadings = useCallback(async () => {
   try {
     const response = await getReadings();
+    console.log("API readings:", response.readings);
 
     setReadings(response.readings || []);
     setError("");

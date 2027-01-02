@@ -86,7 +86,8 @@ export const createReading = async (req, res) => {
         const result = await pool.query(
             `INSERT INTO readings (user_id, reading_date, time_slot, value)
              VALUES ($1, $2, $3, $4)
-             RETURNING *`,
+             RETURNING id, user_id, reading_date::text AS reading_date,
+                       time_slot, value, created_at, updated_at`,
             [userId, reading_date, time_slot, value]
         );
 
@@ -118,8 +119,8 @@ export const getReadings = async (req, res) => {
         const userId = req.user.userId;
 
         const result = await pool.query(
-            `SELECT id, user_id, reading_date, time_slot, value,
-                    created_at, updated_at
+            `SELECT id, user_id, reading_date::text AS reading_date,
+                    time_slot, value, created_at, updated_at
              FROM readings
              WHERE user_id = $1
              ORDER BY reading_date DESC, created_at DESC`,
@@ -155,7 +156,9 @@ export const getReadingById = async (req, res) => {
         }
 
         const result = await pool.query(
-            `SELECT * FROM readings
+            `SELECT id, user_id, reading_date::text AS reading_date,
+                    time_slot, value, created_at, updated_at
+             FROM readings
              WHERE id = $1 AND user_id = $2`,
             [readingId, userId]
         );
@@ -211,7 +214,8 @@ export const updateReading = async (req, res) => {
                  value = $3,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $4 AND user_id = $5
-             RETURNING *`,
+             RETURNING id, user_id, reading_date::text AS reading_date,
+                       time_slot, value, created_at, updated_at`,
             [reading_date, time_slot, value, readingId, userId]
         );
 

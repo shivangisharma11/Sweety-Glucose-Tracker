@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -24,12 +25,9 @@ CREATE TABLE IF NOT EXISTS readings (
         )
     ),
 
-    CONSTRAINT unique_daily_slot UNIQUE (
-        user_id,
-        reading_date,
-        time_slot
-    )
+    CONSTRAINT unique_daily_slot
+        UNIQUE (user_id, reading_date, time_slot)
 );
 
 CREATE INDEX IF NOT EXISTS idx_readings_user_date
-ON readings(user_id, reading_date);
+    ON readings (user_id, reading_date);
