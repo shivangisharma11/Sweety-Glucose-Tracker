@@ -28,29 +28,33 @@ const calculateStats = (readings) => {
 
     const values = readings.map((reading) => Number(reading.value));
 
-    const highest = Math.max(...values);
-    const lowest = Math.min(...values);
-
-    const average = Number(
-        (
-            values.reduce((sum, value) => sum + value, 0) /
-            values.length
-        ).toFixed(1)
-    );
-
     return {
-        highest,
-        lowest,
-        average,
+        highest: Math.max(...values),
+        lowest: Math.min(...values),
+        average: Number(
+            (
+                values.reduce((sum, value) => sum + value, 0) /
+                values.length
+            ).toFixed(1)
+        ),
         count: readings.length,
     };
+};
+
+// Get the selected date or use today's date
+const getReportDate = (date) => {
+    if (date === undefined) {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    return date;
 };
 
 // DAILY REPORT
 export const getDailyReport = async (req, res) => {
     try {
         const userId = req.user.userId;
-        const { date } = req.query;
+        const date = getReportDate(req.query.date);
 
         if (!isValidDate(date)) {
             return res.status(400).json({
@@ -62,7 +66,7 @@ export const getDailyReport = async (req, res) => {
         const result = await pool.query(
             `SELECT id, reading_date::TEXT AS reading_date, time_slot, value
              FROM readings
-             WHERE user_id = $1 AND reading_date = $2
+             WHERE user_id = $1 AND reading_date = $2::date
              ORDER BY
                 CASE time_slot
                     WHEN 'morning' THEN 1
@@ -73,13 +77,11 @@ export const getDailyReport = async (req, res) => {
             [userId, date]
         );
 
-        const stats = calculateStats(result.rows);
-
         return res.status(200).json({
             success: true,
             report_type: "daily",
             date,
-            ...stats,
+            ...calculateStats(result.rows),
             readings: result.rows,
         });
     } catch (error) {
@@ -96,27 +98,33 @@ export const getDailyReport = async (req, res) => {
 export const getMonthToDateReport = async (req, res) => {
     try {
         const userId = req.user.userId;
+        const date = getReportDate(req.query.date);
+
+        if (!isValidDate(date)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid date in YYYY-MM-DD format",
+            });
+        }
+
+        const startDate = `${date.slice(0, 7)}-01`;
 
         const result = await pool.query(
-            `SELECT reading_date, time_slot, value
+            `SELECT reading_date::TEXT AS reading_date, time_slot, value
              FROM readings
              WHERE user_id = $1
-               AND reading_date >= date_trunc('month', CURRENT_DATE)::date
-               AND reading_date <= CURRENT_DATE
+               AND reading_date >= $2::date
+               AND reading_date <= $3::date
              ORDER BY reading_date ASC`,
-            [userId]
+            [userId, startDate, date]
         );
-
-        const stats = calculateStats(result.rows);
 
         return res.status(200).json({
             success: true,
             report_type: "month_to_date",
-            period: {
-                start_date: new Date().toISOString().slice(0, 8) + "01",
-                end_date: new Date().toISOString().slice(0, 10),
-            },
-            ...stats,
+            period_start: startDate,
+            period_end: date,
+            ...calculateStats(result.rows),
         });
     } catch (error) {
         console.error("Month-to-date report error:", error);
@@ -132,23 +140,58 @@ export const getMonthToDateReport = async (req, res) => {
 export const getPreviousMonthReport = async (req, res) => {
     try {
         const userId = req.user.userId;
+        const date = getReportDate(req.query.date);
 
-        const result = await pool.query(
-            `SELECT reading_date, time_slot, value
-             FROM readings
-             WHERE user_id = $1
-               AND reading_date >= date_trunc('month', CURRENT_DATE - INTERVAL '1 month')::date
-               AND reading_date < date_trunc('month', CURRENT_DATE)::date
-             ORDER BY reading_date ASC`,
-            [userId]
+        if (!isValidDate(date)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid date in YYYY-MM-DD format",
+            });
+        }
+
+        const selectedMonth = new Date(`${date}T00:00:00.000Z`);
+
+        const previousMonthStart = new Date(
+            Date.UTC(
+                selectedMonth.getUTCFullYear(),
+                selectedMonth.getUTCMonth() - 1,
+                1
+            )
         );
 
-        const stats = calculateStats(result.rows);
+        const currentMonthStart = new Date(
+            Date.UTC(
+                selectedMonth.getUTCFullYear(),
+                selectedMonth.getUTCMonth(),
+                1
+            )
+        );
+
+        const formatDate = (value) => value.toISOString().slice(0, 10);
+
+        const startDate = formatDate(previousMonthStart);
+        const endExclusive = formatDate(currentMonthStart);
+
+        const previousMonthEnd = formatDate(
+            new Date(currentMonthStart.getTime() - 86400000)
+        );
+
+        const result = await pool.query(
+            `SELECT reading_date::TEXT AS reading_date, time_slot, value
+             FROM readings
+             WHERE user_id = $1
+               AND reading_date >= $2::date
+               AND reading_date < $3::date
+             ORDER BY reading_date ASC`,
+            [userId, startDate, endExclusive]
+        );
 
         return res.status(200).json({
             success: true,
             report_type: "previous_month",
-            ...stats,
+            period_start: startDate,
+            period_end: previousMonthEnd,
+            ...calculateStats(result.rows),
         });
     } catch (error) {
         console.error("Previous-month report error:", error);

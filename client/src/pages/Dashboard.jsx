@@ -34,7 +34,9 @@ const Dashboard = () => {
   const [editingReading, setEditingReading] = useState(null);
   const [deletingReadingId, setDeletingReadingId] = useState(null);
 
-  const [selectedDate, setSelectedDate] = useState(getToday());
+  const [selectedDate, setSelectedDate] = useState(() => {
+  return localStorage.getItem("selectedReportDate") || getToday();
+});
   const [dailyReport, setDailyReport] = useState(null);
   const [monthReport, setMonthReport] = useState(null);
   const [previousMonthReport, setPreviousMonthReport] = useState(null);
@@ -74,41 +76,45 @@ const Dashboard = () => {
     }
   }, [selectedDate]);
 
-  const fetchMonthReport = useCallback(async () => {
-    setMonthLoading(true);
-    try {
-      const response = await getMonthToDateReport();
-      setMonthReport(response);
-    } catch (err) {
-      setReportError(
-        err.response?.data?.message || "Unable to load the monthly report."
-      );
-      setMonthReport(null);
-    } finally {
-      setMonthLoading(false);
-    }
-  }, []);
+const fetchMonthReport = useCallback(async () => {
+  setMonthLoading(true);
+  try {
+    const response = await getMonthToDateReport(selectedDate);
+    setMonthReport(response);
+  } catch (err) {
+    setReportError(
+      err.response?.data?.message || "Unable to load the monthly report."
+    );
+    setMonthReport(null);
+  } finally {
+    setMonthLoading(false);
+  }
+}, [selectedDate]);
 
-  const fetchPreviousMonthReport = useCallback(async () => {
-    setPreviousMonthLoading(true);
-    try {
-      const response = await getPreviousMonthReport();
-      setPreviousMonthReport(response);
-    } catch (err) {
-      setReportError(
-        err.response?.data?.message || "Unable to load the previous month's report."
-      );
-      setPreviousMonthReport(null);
-    } finally {
-      setPreviousMonthLoading(false);
-    }
-  }, []);
+const fetchPreviousMonthReport = useCallback(async () => {
+  setPreviousMonthLoading(true);
+  try {
+    const response = await getPreviousMonthReport(selectedDate);
+    setPreviousMonthReport(response);
+  } catch (err) {
+    setReportError(
+      err.response?.data?.message ||
+        "Unable to load the previous month's report."
+    );
+    setPreviousMonthReport(null);
+  } finally {
+    setPreviousMonthLoading(false);
+  }
+}, [selectedDate]);
 
   useEffect(() => {
-    fetchReadings();
-    fetchMonthReport();
-    fetchPreviousMonthReport();
-  }, [fetchReadings, fetchMonthReport, fetchPreviousMonthReport]);
+  fetchReadings();
+}, [fetchReadings]);
+
+useEffect(() => {
+  fetchMonthReport();
+  fetchPreviousMonthReport();
+}, [fetchMonthReport, fetchPreviousMonthReport]);
 
   useEffect(() => {
     fetchDailyReport();
@@ -216,8 +222,11 @@ const Dashboard = () => {
               type="date"
               max={getToday()}
               value={selectedDate}
-              onChange={(event) => setSelectedDate(event.target.value)}
-            />
+onChange={(event) => {
+  const date = event.target.value;
+  setSelectedDate(date);
+  localStorage.setItem("selectedReportDate", date);
+}}            />
           </div>
 
           <ReportSection
